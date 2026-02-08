@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   redis:
     image: redis:7-alpine
@@ -8,3 +6,20 @@ services:
       - "6379:6379"
     command: redis-server --appendonly yes  # Сохраняем данные при перезапуске
     restart: unless-stopped
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: anon_chat_bot
+    depends_on:
+      - redis
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Указываем REDIS_URL явно (можно также переопределить в .env)
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./bot.log:/app/bot.log
+    # Боту не нужны открытые порты (используем polling)
